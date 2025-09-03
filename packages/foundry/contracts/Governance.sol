@@ -27,8 +27,22 @@ contract Governance {
         s_lastTimestamp = block.timestamp;
     }
 
-    function propose(string memory title) public returns (uint256) { }
-    function getProposal(uint256 pId) public view returns (string memory title, uint256 deadline, uint256 votes) { }
+    function propose(string memory title) public returns (uint256) {
+        //create a new proposal
+        Proposal storage p = proposals.push();
+        p.deadline = block.timestamp + i_votingPeriod;
+        p.title = title;
+        p.votes = 0;
+        uint256 pId = proposals.length - 1;
+        emit ProposalCreated(pId, p.title, p.deadline, msg.sender);
+        return pId;
+    }
+
+    function getProposal(uint256 pId) public view returns (string memory title, uint256 deadline, uint256 votes) {
+        Proposal memory p = proposals[pId];
+        return (p.title, p.deadline, p.votes);
+    }
+
     function vote(uint8 voteType) public { }
     function removeVotes(address from) public { }
     function getResult(uint256 pId) public view returns (bool) { }
